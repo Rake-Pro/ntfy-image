@@ -12,8 +12,8 @@
 # //go:embed (server/site, server/docs). Source is pinned by tag AND commit sha.
 #
 # Bump procedure: see README.md "How to: bump the upstream ntfy version".
-ARG NTFY_VERSION=2.37.2
-ARG NTFY_COMMIT=05109571fd0931affb6f92b17bbfd62c4d2ea68a
+ARG NTFY_VERSION=2.38.4
+ARG NTFY_COMMIT=69eb1dca47729c30849bb688e521f7c95dd2aba9
 ARG GO_VERSION=1.27.5
 ARG NODE_VERSION=24
 ARG PYTHON_VERSION=3.13
@@ -61,9 +61,9 @@ COPY --from=src /src /src
 COPY --from=web /src/web/build /src/server/site
 COPY --from=docs /out/docs /src/server/docs
 WORKDIR /src
-# Module bumps on top of the upstream go.mod: upstream 2.37.2 still pins x/net 0.61.0
-# (GO-2026-6860 / GO-2026-6866 in x/net/html). Drop the line once upstream catches up.
-RUN go get golang.org/x/net@v0.62.0 && go mod tidy
+# Module bumps on top of the upstream go.mod: upstream ntfy v2.38.4 requires x/net v0.63.0,
+# but CVE-2026-97044 / CVE-2026-97047 are fixed in v0.64.0, so the build raises it to v0.65.0. Drop the line once upstream catches up.
+RUN go get golang.org/x/net@v0.65.0 && go mod tidy
 RUN go mod download
 RUN set -eu; \
     case "${TARGETARCH}" in \
